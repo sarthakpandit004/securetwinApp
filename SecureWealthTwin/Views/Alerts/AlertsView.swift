@@ -30,15 +30,20 @@ struct AlertsView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 HStack(spacing: 8) {
+                    // Pulsing dot when active
+                    if vm.isSimulating {
+                        PulsingDot()
+                    }
                     Text("Live sim")
                         .font(.system(size: 12))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(vm.isSimulating ? Color(hex: "#dc2626") : .secondary)
+                        .fontWeight(vm.isSimulating ? .semibold : .regular)
                     Toggle("", isOn: Binding(
                         get: { vm.isSimulating },
                         set: { _ in vm.toggleSimulation() }
                     ))
                     .labelsHidden()
-                    .tint(Color(hex: "#005f52"))
+                    .tint(Color(hex: "#dc2626"))
                     .scaleEffect(0.8)
                 }
             }
@@ -278,6 +283,32 @@ struct AlertsView: View {
         case .block: return Color(hex: "#dc2626")
         case .warn: return Color(hex: "#d97706")
         case .allow: return Color(hex: "#059669")
+        }
+    }
+}
+
+// MARK: - Pulsing dot indicator for live simulation
+
+struct PulsingDot: View {
+    @State private var scale: CGFloat = 1.0
+    @State private var opacity: Double = 1.0
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color(hex: "#dc2626").opacity(0.3))
+                .frame(width: 12, height: 12)
+                .scaleEffect(scale)
+                .opacity(opacity)
+            Circle()
+                .fill(Color(hex: "#dc2626"))
+                .frame(width: 7, height: 7)
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
+                scale = 1.8
+                opacity = 0
+            }
         }
     }
 }

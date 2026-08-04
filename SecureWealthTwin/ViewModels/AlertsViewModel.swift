@@ -117,10 +117,15 @@ final class AlertsViewModel: ObservableObject {
         isSimulating.toggle()
         if isSimulating {
             simulationTask = Task {
+                // Trigger immediately on start — don't make user wait 6 seconds
+                guard !Task.isCancelled && isSimulating else { return }
+                let types: [FraudTriggerType] = [.block, .warn, .allow, .honeypot]
+                await triggerFraud(types.randomElement()!)
+
+                // Then repeat every 6 seconds
                 while !Task.isCancelled && isSimulating {
                     try? await Task.sleep(for: .seconds(6))
                     guard !Task.isCancelled && isSimulating else { break }
-                    let types: [FraudTriggerType] = [.block, .warn, .allow, .honeypot]
                     await triggerFraud(types.randomElement()!)
                 }
             }
