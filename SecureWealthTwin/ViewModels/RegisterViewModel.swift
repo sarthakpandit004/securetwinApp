@@ -113,8 +113,12 @@ final class RegisterViewModel: ObservableObject {
             appState?.personaKey = personaMap[riskProfiles[riskIdx]] ?? "priya"
             appState?.authStep = .otp
 
-        } catch APIError.serverError(_, let msg) {
-            errorMsg = msg
+        } catch APIError.serverError(let code, let msg) {
+            if code == 409 {
+                errorMsg = "This email is already registered. Please sign in instead."
+            } else {
+                errorMsg = msg
+            }
         } catch {
             // Offline fallback — save locally and proceed
             let tempId = Int.random(in: 100...9999)

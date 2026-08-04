@@ -39,7 +39,9 @@ final class APIClient {
         guard let http = response as? HTTPURLResponse else { throw APIError.noResponse }
         if http.statusCode == 401 { throw APIError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {
-            let msg = (try? JSONDecoder().decode([String: String].self, from: data))?["error"] ?? "Request failed (\(http.statusCode))"
+            // Backend can send error in "error", "message", or nested "message" fields
+            let body = (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+            let msg = body["error"] ?? body["message"] ?? friendlyError(http.statusCode)
             throw APIError.serverError(http.statusCode, msg)
         }
         let decoder = JSONDecoder()
@@ -180,6 +182,19 @@ final class APIClient {
 
     func fetchSpendingInsights(userId: String) async throws -> Data {
         return try await performRaw(makeRequest(path: "/user/\(userId)/insights"))
+    }
+}
+
+private func friendlyError(_ code: Int) -> String {
+    switch code {
+    case 400: return "Invalid request. Please check your details."
+    case 401: return "Session expired. Please log in again."
+    case 403: return "You don't have permission for this action."
+    case 404: return "Not found. Please try again."
+    case 409: return "This account already exists. Try logging in instead."
+    case 429: return "Too many requests. Please wait a moment."
+    case 500: return "Server error. Please try again later."
+    default:  return "Something went wrong (\(code)). Please try again."
     }
 }
 
