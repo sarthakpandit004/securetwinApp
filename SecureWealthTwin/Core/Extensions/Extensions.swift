@@ -97,7 +97,7 @@ struct AnimatingNumber: View {
                     displayValue = value
                 }
             }
-            .onChange(of: value) { _, new in
+            .onChange(of: value) { new in
                 withAnimation(.easeOut(duration: duration)) {
                     displayValue = new
                 }

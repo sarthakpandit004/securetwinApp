@@ -236,7 +236,7 @@ struct LoginView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.12), lineWidth: 1))
                     .frame(maxWidth: 130)
-                    .onChange(of: vm.captchaInput) { _, new in
+                    .onChange(of: vm.captchaInput) { new in
                         if new.count > 5 { vm.captchaInput = String(new.prefix(5)) }
                     }
             }

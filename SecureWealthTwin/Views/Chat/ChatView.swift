@@ -33,7 +33,7 @@ struct ChatView: View {
         .onAppear {
             vm.setup(persona: appState.currentPersona, language: appState.language)
         }
-        .onChange(of: appState.personaKey) { _, _ in
+        .onChange(of: appState.personaKey) { _ in
             vm.setup(persona: appState.currentPersona, language: appState.language)
         }
     }
@@ -123,8 +123,8 @@ struct ChatView: View {
                 }
                 .padding(.vertical, 8)
             }
-            .onChange(of: vm.messages.count) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
-            .onChange(of: vm.isTyping) { _, _ in withAnimation { proxy.scrollTo("bottom") } }
+            .onChange(of: vm.messages.count) { _ in withAnimation { proxy.scrollTo("bottom") } }
+                    .onChange(of: vm.isTyping) { _ in withAnimation { proxy.scrollTo("bottom") } }
         }
     }
 

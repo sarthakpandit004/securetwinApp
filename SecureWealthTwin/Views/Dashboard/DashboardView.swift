@@ -55,7 +55,7 @@ struct DashboardView: View {
             }
         }
         .task { reload() }
-        .onChange(of: appState.personaKey) { _, _ in reload() }
+        .onChange(of: appState.personaKey) { _ in reload() }
     }
 
     private func reload() {
@@ -426,7 +426,7 @@ struct DashboardView: View {
                 Section {
                     Toggle("Night Lock", isOn: $vm.nightLock.enabled)
                         .tint(Color(hex: "#005f52"))
-                        .onChange(of: vm.nightLock.enabled) { _, _ in Task { await vm.saveNightLock() } }
+                        .onChange(of: vm.nightLock.enabled) { _ in Task { await vm.saveNightLock() } }
                     if vm.nightLock.enabled {
                         HStack {
                             Text("Start")
@@ -558,6 +558,33 @@ struct SavingsVelocityChart: View {
     }
 }
 
+// iOS 16-compatible donut chart drawn with Path arcs
+struct DonutChart: View {
+    let slices: [OutflowSlice]
+    let lineWidth: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let total = slices.reduce(0) { $0 + $1.value }
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = min(size.width, size.height) / 2
+            var startAngle = Angle(degrees: -90)
+            let gap = Angle(degrees: 2)
+
+            for slice in slices {
+                let sweep = Angle(degrees: (slice.value / total) * 360) - gap
+                let endAngle = startAngle + sweep
+                var path = Path()
+                path.addArc(center: center, radius: radius - lineWidth / 2,
+                            startAngle: startAngle, endAngle: endAngle, clockwise: false)
+                context.stroke(path, with: .color(Color(hex: slice.colorHex)),
+                               style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                startAngle = endAngle + gap
+            }
+        }
+    }
+}
+
 struct CapitalOutflowCard: View {
     let data: [OutflowSlice]; let totalLiabilities: Double
     var body: some View {
@@ -572,13 +599,8 @@ struct CapitalOutflowCard: View {
             .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
             HStack(spacing: 16) {
                 ZStack {
-                    Chart {
-                        ForEach(data) { slice in
-                            SectorMark(angle: .value("Value", slice.value), innerRadius: .ratio(0.55), outerRadius: .ratio(0.9), angularInset: 2)
-                                .foregroundStyle(Color(hex: slice.colorHex)).cornerRadius(3)
-                        }
-                    }
-                    .frame(width: 120, height: 120)
+                    DonutChart(slices: data, lineWidth: 22)
+                        .frame(width: 120, height: 120)
                     VStack(spacing: 2) {
                         Text("Total").font(.system(size: 10, weight: .medium)).foregroundColor(.secondary)
                         AnimatingNumber(value: totalLiabilities) { v in v.inrFormatted }

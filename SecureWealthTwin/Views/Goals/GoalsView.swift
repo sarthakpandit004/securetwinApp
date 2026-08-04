@@ -233,7 +233,7 @@ struct GoalsView: View {
                     displayValue: "+₹\(Int(vm.sipBoost).inrFull)/mo",
                     range: 0...15000, step: 500
                 )
-                .onChange(of: vm.sipBoost) { _, _ in
+                .onChange(of: vm.sipBoost) { _ in
                     Task { await vm.crossCheckWithServer() }
                 }
 
@@ -243,7 +243,7 @@ struct GoalsView: View {
                     displayValue: "\(String(format: "%.1f", vm.annualReturn))%",
                     range: 6...15, step: 0.5
                 )
-                .onChange(of: vm.annualReturn) { _, _ in
+                .onChange(of: vm.annualReturn) { _ in
                     Task { await vm.crossCheckWithServer() }
                 }
             }

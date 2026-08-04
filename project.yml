@@ -2,7 +2,7 @@ name: SecureWealthTwin
 options:
   bundleIdPrefix: com.securewealthtwin
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "16.0"
   xcodeVersion: "15"
   createIntermediateGroups: true
 
@@ -15,7 +15,7 @@ targets:
   SecureWealthTwin:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: SecureWealthTwin
     settings:
@@ -36,7 +36,7 @@ targets:
   SecureWealthTwinTests:
     type: bundle.unit-test
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: SecureWealthTwinTests
     dependencies:

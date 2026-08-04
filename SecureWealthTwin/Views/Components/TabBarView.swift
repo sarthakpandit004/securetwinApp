@@ -83,7 +83,7 @@ struct MainTabView: View {
                 .tag(AppTab.alerts)
             }
             .tint(Color(hex: "#005f52"))
-            .onChange(of: selectedTab) { _, new in
+            .onChange(of: selectedTab) { new in
                 if [.portfolio, .dashboard, .networth].contains(new) {
                     UserDefaultsManager.shared.lastLossViewTimestamp = Date()
                 }

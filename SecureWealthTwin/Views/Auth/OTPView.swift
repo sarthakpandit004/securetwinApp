@@ -164,7 +164,7 @@ private struct OTPDigitField: View {
                     .stroke(focused == index ? Color(hex: "#14b8a6") : Color.white.opacity(0.12), lineWidth: focused == index ? 1.5 : 1)
             )
             .focused($focused, equals: index)
-            .onChange(of: digit) { _, new in
+            .onChange(of: digit) { new in
                 let clean = new.filter { $0.isNumber }
                 if clean.count > 1 { digit = String(clean.suffix(1)) }
                 else { digit = clean }
