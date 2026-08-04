@@ -62,9 +62,10 @@ export class AiService {
     const sessionId = dto.sessionId || await this.getOrCreateSession(resolvedUserId);
 
     // Save user message
+    // Save user message — non-fatal if sessionId is transient (no DB row)
     await this.prisma.chatMessage.create({
       data: { sessionId, role: 'user', content: dto.message },
-    });
+    }).catch(() => {});
 
     if (!this.openai) {
       return this.fallbackResponse(sessionId, dto.message);
@@ -139,7 +140,7 @@ export class AiService {
           outputTokens,
           model: this.modelName,
         },
-      });
+      }).catch(() => {});
 
       // Update session token count
       await this.prisma.chatSession.update({
