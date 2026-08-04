@@ -215,7 +215,7 @@ let L10N: L10nDict = [
 
         // Chat
         "ai_coach_title":    "SecureWealth AI",
-        "ai_online":         "Online · Powered by Llama 3.3",
+        "ai_online":         "Online · Powered by Code4Us",
         "ai_offline":        "Offline — showing tips",
         "ai_banner":         "AI service offline — showing general tips.",
         "ask_anything":      "Ask anything about your finances…",
@@ -419,7 +419,7 @@ let L10N: L10nDict = [
 
         // Chat
         "ai_coach_title":    "SecureWealth AI",
-        "ai_online":         "ऑनलाइन · Llama 3.3 द्वारा संचालित",
+        "ai_online":         "ऑनलाइन · Code4Us द्वारा संचालित",
         "ai_offline":        "ऑफलाइन — सुझाव दिखाए जा रहे हैं",
         "ai_banner":         "AI सेवा ऑफलाइन है — सामान्य सुझाव दिखाए जा रहे हैं।",
         "ask_anything":      "अपने वित्त के बारे में कुछ भी पूछें…",
