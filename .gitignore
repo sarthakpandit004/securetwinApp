@@ -33,7 +33,7 @@ backend/prisma/migrations/
 cloned_securewealthtwinapp/
 
 # ─── Environment files ───────────────────────────
-.env
+# .env is tracked intentionally (private repo only)
 .env.local
 .env.*.local
 
