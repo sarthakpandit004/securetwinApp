@@ -38,7 +38,7 @@ final class GoalsViewModel: ObservableObject {
             if !res.isEmpty {
                 pillars = res.map { goal in
                     GoalPillar(
-                        id: "\(goal.id ?? 0)",
+                        id: goal.id ?? UUID().uuidString,
                         icon: goal.icon ?? "🏠",
                         badge: goal.badge ?? "Target",
                         name: goal.title,

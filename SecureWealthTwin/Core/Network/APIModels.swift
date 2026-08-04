@@ -155,22 +155,46 @@ struct Transaction: Codable, Identifiable {
 }
 
 struct GoalItem: Codable, Identifiable {
-    let id: Int?
+    let id: String?          // UUID from backend
     var title: String
     var targetAmount: Double?
+    var currentAmount: Double?
+    var monthlyContrib: Double?
     var deadline: String?
-    var progress: Int?
-    var savedAmount: Double?
+    var status: String?
+    var progress: Int?       // mapped from progressPct
+    var progressPct: Double?
+    var onTrack: Bool?
     var icon: String?
     var badge: String?
     var description: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, title
-        case targetAmount = "targetAmount"
-        case deadline, progress
-        case savedAmount = "saved_amount"
-        case icon, badge, description
+        case id, title, deadline, status, icon, badge, description
+        case targetAmount, currentAmount, monthlyContrib
+        case progress      // client-side alias populated from progressPct
+        case progressPct
+        case onTrack
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id            = try c.decodeIfPresent(String.self, forKey: .id)
+        title         = try c.decode(String.self, forKey: .title)
+        targetAmount  = try c.decodeIfPresent(Double.self, forKey: .targetAmount)
+        currentAmount = try c.decodeIfPresent(Double.self, forKey: .currentAmount)
+        monthlyContrib = try c.decodeIfPresent(Double.self, forKey: .monthlyContrib)
+        deadline      = try c.decodeIfPresent(String.self, forKey: .deadline)
+        status        = try c.decodeIfPresent(String.self, forKey: .status)
+        icon          = try c.decodeIfPresent(String.self, forKey: .icon)
+        badge         = try c.decodeIfPresent(String.self, forKey: .badge)
+        description   = try c.decodeIfPresent(String.self, forKey: .description)
+        onTrack       = try c.decodeIfPresent(Bool.self, forKey: .onTrack)
+        // Map progressPct → progress
+        let rawPct = try c.decodeIfPresent(Double.self, forKey: .progressPct)
+        let rawProgress = try c.decodeIfPresent(Int.self, forKey: .progress)
+        progress = rawProgress ?? rawPct.map { Int($0) }
+        progressPct = rawPct
     }
 }
 

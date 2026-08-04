@@ -118,10 +118,13 @@ final class APIClient {
     }
 
     func addGoal(userId: Int, title: String, targetAmount: Double, deadline: String) async throws -> GoalItem {
-        return try await perform(makeRequest(
+        // requiresAuth: true — sends JWT if present, graceful if expired
+        let req = makeRequest(
             path: "/user/\(userId)/goals", method: "POST",
-            body: ["title": title, "targetAmount": targetAmount, "deadline": deadline]
-        ))
+            body: ["title": title, "targetAmount": targetAmount, "deadline": deadline],
+            requiresAuth: true
+        )
+        return try await perform(req)
     }
 
     // MARK: - News

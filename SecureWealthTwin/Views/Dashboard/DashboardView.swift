@@ -50,7 +50,8 @@ struct DashboardView: View {
         }
         .overlay(alignment: .top) {
             if let msg = vm.toast {
-                ToastView(message: msg, type: .success) { vm.toast = nil }
+                let isError = msg.lowercased().contains("failed") || msg.lowercased().contains("error") || msg.lowercased().contains("denied")
+                ToastView(message: msg, type: isError ? .error : .success) { vm.toast = nil }
                     .padding(.top, 10).zIndex(999)
             }
         }
@@ -299,7 +300,8 @@ struct DashboardView: View {
                             }
                         }
                         Spacer()
-                        if let pct = goal.progress {
+                        let pct = goal.progress ?? Int(goal.progressPct ?? 0)
+                        if pct > 0 || goal.currentAmount != nil {
                             VStack(spacing: 3) {
                                 Text("\(pct)%").font(.system(size: 12, weight: .bold))
                                     .foregroundColor(pct >= 70 ? Color(hex: "#059669") : Color(hex: "#d97706"))
@@ -308,7 +310,7 @@ struct DashboardView: View {
                                         RoundedRectangle(cornerRadius: 99).fill(Color(.systemGray5)).frame(height: 4)
                                         RoundedRectangle(cornerRadius: 99)
                                             .fill(pct >= 70 ? Color(hex: "#059669") : Color(hex: "#14b8a6"))
-                                            .frame(width: geo.size.width * CGFloat(pct) / 100, height: 4)
+                                            .frame(width: geo.size.width * CGFloat(max(0, min(100, pct))) / 100, height: 4)
                                     }
                                 }.frame(width: 60, height: 4)
                             }

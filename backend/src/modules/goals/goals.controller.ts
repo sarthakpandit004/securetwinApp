@@ -7,6 +7,7 @@ import { Public } from '../../common/decorators/public.decorator';
 @ApiTags('goals')
 @ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard)
+@Public()   // Goals are public for the demo — auth optional
 @Controller()
 export class GoalsController {
   constructor(private svc: GoalsService) {}
