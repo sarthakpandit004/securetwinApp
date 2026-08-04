@@ -28,8 +28,8 @@ struct NetWorthView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Net Worth")
         .navigationBarTitleDisplayMode(.large)
-        .task { await vm.load(userId: appState.currentLegacyUserId) }
-        .refreshable { await vm.load(userId: appState.currentLegacyUserId) }
+        .task { await vm.load(userId: appState.currentUserAPIId) }
+        .refreshable { await vm.load(userId: appState.currentUserAPIId) }
         .overlay {
             if vm.showAddAssetModal { addAssetModal }
             RiskInterceptModal(state: vm.riskModal, language: appState.language) {

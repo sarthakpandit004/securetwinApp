@@ -37,8 +37,8 @@ final class DashboardViewModel: ObservableObject {
 
     // MARK: - Load data
 
-    func load(personaKey: String, userId: Int = 2) {
-        legacyUserId = userId
+    func load(personaKey: String, userId: String = "2") {
+        userAPIId = userId
         nudges = MockNudges.nudges(for: personaKey)
         sleepPending = UserDefaultsManager.shared.sleepOnItPending
 
@@ -48,20 +48,11 @@ final class DashboardViewModel: ObservableObject {
         }
     }
 
-    private var legacyUserId: Int = 2
-
-    func setUserId(_ id: Int) { legacyUserId = id }
+    private var userAPIId: String = "2"
 
     private func fetchDashboard() async {
-        // If a newly registered user has a UUID, use it directly; otherwise use legacy int
-        let userIdForAPI: String
-        if let uuid = UserDefaultsManager.shared.registeredUserUUID {
-            userIdForAPI = uuid
-        } else {
-            userIdForAPI = "\(legacyUserId)"
-        }
         do {
-            let res = try await APIClient.shared.fetchDashboardByStringId(userId: userIdForAPI)
+            let res = try await APIClient.shared.fetchDashboard(userId: userAPIId)
             profileName = res.user?.name ?? "User"
             healthScore = res.user?.healthScore ?? 72
             transactions = res.transactions ?? []
@@ -80,7 +71,7 @@ final class DashboardViewModel: ObservableObject {
             animateScore()
 
             // Load goals from backend
-            let goalsRes = try? await APIClient.shared.fetchGoals(userId: legacyUserId)
+            let goalsRes = try? await APIClient.shared.fetchGoals(userId: userAPIId)
             goals = goalsRes ?? []
         } catch {
             finishLoading(personaFallback: true)
@@ -203,7 +194,7 @@ final class DashboardViewModel: ObservableObject {
 
         do {
             let goal = try await APIClient.shared.addGoal(
-                userId: legacyUserId,
+                userId: userAPIId,
                 title: title,
                 targetAmount: 100000,
                 deadline: "2026-12-31"

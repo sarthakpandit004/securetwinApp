@@ -45,10 +45,10 @@ final class PortfolioViewModel: ObservableObject {
         }
     }
 
-    private var legacyUserId: Int = 2
+    private var userAPIId: String = "2"
 
-    func load(userId: Int = 2) async {
-        legacyUserId = userId
+    func load(userId: String = "2") async {
+        userAPIId = userId
         do {
             let res = try await APIClient.shared.fetchPortfolioHistory(userId: userId)
             if let data = res.chartData, !data.isEmpty { chartData = data }

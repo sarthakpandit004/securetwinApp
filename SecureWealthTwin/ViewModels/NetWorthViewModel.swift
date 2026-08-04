@@ -60,7 +60,8 @@ final class NetWorthViewModel: ObservableObject {
     }
     var linkedAccountsTotal: Double { linkedAccounts.reduce(0) { $0 + ($1.balance ?? 0) } }
 
-    func load(userId: Int) async {
+    func load(userId: String) async {
+        userAPIId = userId
         async let profileTask = APIClient.shared.fetchNetWorthProfile(userId: userId)
         async let aggregatorTask = APIClient.shared.fetchAggregator(userId: userId)
 
@@ -156,6 +157,8 @@ final class NetWorthViewModel: ObservableObject {
         }
         await securityGate(metadata: ["actionType": "DEBT_REDUCTION", "amount": 120000])
     }
+
+    private var userAPIId: String = "2"
 
     private func securityGate(metadata: [String: Any]) async {
         do {

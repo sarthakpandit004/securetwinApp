@@ -21,7 +21,7 @@ final class AppState: ObservableObject {
 
     var currentPersona: Persona { Personas.all[personaKey] ?? Personas.all["priya"]! }
 
-    /// Legacy integer userId matching the backend's demo seed data
+    /// Legacy integer userId for demo personas
     var currentLegacyUserId: Int {
         switch personaKey {
         case "arjun":  return 1
@@ -30,6 +30,13 @@ final class AppState: ObservableObject {
         case "neha":   return 4
         default:       return UserDefaultsManager.shared.storedUser?.userId ?? 2
         }
+    }
+
+    /// The API user ID to use for all requests.
+    /// Returns the real UUID for newly registered users, or the legacy int for demo personas.
+    var currentUserAPIId: String {
+        if let uuid = UserDefaultsManager.shared.registeredUserUUID { return uuid }
+        return "\(currentLegacyUserId)"
     }
 
     func logout() {

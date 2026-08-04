@@ -27,12 +27,12 @@ final class GoalsViewModel: ObservableObject {
     static let barYears = [2024, 2028, 2032, 2036, 2040, 2045]
     let riskOptions = ["Conservative", "Balanced", "Aggressive"]
 
-    private var legacyUserId: Int = 2
+    private var userAPIId: String = "2"
 
     // MARK: - Load
 
-    func load(userId: Int = 2) async {
-        legacyUserId = userId
+    func load(userId: String = "2") async {
+        userAPIId = userId
         do {
             let res = try await APIClient.shared.fetchGoals(userId: userId)
             if !res.isEmpty {

@@ -60,11 +60,11 @@ struct DashboardView: View {
     }
 
     private func reload() {
-        vm.load(personaKey: appState.personaKey, userId: appState.currentLegacyUserId)
+        vm.load(personaKey: appState.personaKey, userId: appState.currentUserAPIId)
     }
 
     private func refreshAll() async {
-        vm.load(personaKey: appState.personaKey, userId: appState.currentLegacyUserId)
+        vm.load(personaKey: appState.personaKey, userId: appState.currentUserAPIId)
         try? await Task.sleep(for: .seconds(1))
     }
 

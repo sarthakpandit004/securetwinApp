@@ -36,8 +36,8 @@ struct GoalsView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Goals")
             .navigationBarTitleDisplayMode(.large)
-            .task { await vm.load(userId: appState.currentLegacyUserId) }
-            .refreshable { await vm.load(userId: appState.currentLegacyUserId) }
+            .task { await vm.load(userId: appState.currentUserAPIId) }
+            .refreshable { await vm.load(userId: appState.currentUserAPIId) }
         .overlay {
             RiskInterceptModal(state: vm.riskModal, language: appState.language) {
                 vm.pendingAction?()

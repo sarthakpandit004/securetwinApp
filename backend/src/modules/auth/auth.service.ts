@@ -60,6 +60,9 @@ export class AuthService {
     this.eventEmitter.emit('user.registered', { user, token: emailVerifyToken });
     this.logger.log(`User registered: ${user.email}`);
 
+    // Seed default account + welcome goal so dashboard shows real (empty) data
+    await this.seedNewUserDefaults(user.id, dto.name);
+
     const tokens = await this.generateTokens(user);
     await this.updateRefreshToken(user.id, tokens.refreshToken);
     await this.auditLog(user.id, 'USER_REGISTERED', 'user', user.id);
@@ -291,6 +294,46 @@ export class AuthService {
     await this.prisma.auditLog.create({
       data: { userId, action, resource, resourceId, oldValue, newValue },
     }).catch(() => {}); // Non-fatal
+  }
+
+  // ─── Seed new user defaults ───────────────────────────────────────────────
+  private async seedNewUserDefaults(userId: string, name: string) {
+    try {
+      // Default savings account
+      await this.prisma.account.create({
+        data: {
+          userId,
+          name: 'Primary Savings',
+          type: 'SAVINGS',
+          institution: 'My Bank',
+          balance: 0,
+          currency: 'INR',
+          isActive: true,
+        },
+      });
+
+      // Welcome goal
+      await this.prisma.goal.create({
+        data: {
+          userId,
+          title: 'Emergency Fund',
+          category: 'EMERGENCY_FUND',
+          targetAmount: 100000,
+          currentAmount: 0,
+          monthlyContrib: 5000,
+          expectedReturn: 7,
+          status: 'ACTIVE',
+          priority: 1,
+          progressPct: 0,
+          onTrack: true,
+          description: 'Build a 6-month emergency buffer',
+        },
+      });
+
+      this.logger.log(`Seeded defaults for new user: ${name} (${userId})`);
+    } catch (e) {
+      this.logger.warn(`Could not seed defaults for ${userId}: ${e.message}`);
+    }
   }
 
   // ─── Google OAuth ─────────────────────────────────────────────────────────
