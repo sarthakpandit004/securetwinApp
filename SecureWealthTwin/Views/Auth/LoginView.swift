@@ -34,8 +34,9 @@ struct LoginView: View {
     private var loginCard: some View {
         VStack(spacing: 0) {
             // Header
+            let lang = UserDefaultsManager.shared.preferredLanguage
             VStack(spacing: 8) {
-                Text("SECURE ACCESS")
+                Text(t(lang, "secure_access"))
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundColor(Color(hex: "#14b8a6"))
                     .tracking(3)
@@ -44,7 +45,7 @@ struct LoginView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.white)
 
-                Text("Institutional wealth intelligence")
+                Text(t(lang, "subtitle"))
                     .font(.system(size: 13))
                     .foregroundColor(Color.white.opacity(0.5))
             }

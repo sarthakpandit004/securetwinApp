@@ -124,68 +124,54 @@ struct DashboardView: View {
 
     // MARK: - Hero Section
     private var heroSection: some View {
-        VStack(spacing: 16) {
+        let lang = appState.language
+        return VStack(spacing: 16) {
             HStack(alignment: .center, spacing: 14) {
-                // Avatar
                 AsyncImage(url: URL(string: "https://i.pravatar.cc/150?u=\(appState.personaKey)")) { img in
                     img.resizable().scaledToFill()
                 } placeholder: {
                     ZStack {
                         Circle().fill(Color(hex: "#005f52").opacity(0.15))
                         Text(String(appState.currentPersona.name.prefix(1)))
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(Color(hex: "#005f52"))
+                            .font(.system(size: 20, weight: .bold)).foregroundColor(Color(hex: "#005f52"))
                     }
                 }
-                .frame(width: 52, height: 52)
-                .clipShape(Circle())
+                .frame(width: 52, height: 52).clipShape(Circle())
                 .overlay(Circle().stroke(Color(hex: "#14b8a6"), lineWidth: 2))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Hi, \(vm.profileName.components(separatedBy: " ").first ?? vm.profileName) 👋")
+                    Text("\(t(lang, "hi_greeting")), \(vm.profileName.components(separatedBy: " ").first ?? vm.profileName) 👋")
                         .font(.system(size: 20, weight: .bold))
-                    Text(vm.emergencyHeirMode ? "NOMINEE ACCESS" : "PREMIUM MEMBER")
+                    Text(vm.emergencyHeirMode ? t(lang, "nominee_access") : t(lang, "premium_member"))
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(Color(hex: "#14b8a6"))
-                        .tracking(1.5)
+                        .foregroundColor(Color(hex: "#14b8a6")).tracking(1.5)
                 }
-
                 Spacer()
-
                 HealthScoreBadge(score: vm.animatedScore)
             }
 
             HStack(spacing: 0) {
                 VStack(spacing: 2) {
-                    Text("Health Score").font(.system(size: 11)).foregroundColor(.secondary)
-                    Text("\(vm.animatedScore)/100")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(scoreColor)
-                }
-                .frame(maxWidth: .infinity)
+                    Text(t(lang, "health_score")).font(.system(size: 11)).foregroundColor(.secondary)
+                    Text("\(vm.animatedScore)/100").font(.system(size: 15, weight: .bold)).foregroundColor(scoreColor)
+                }.frame(maxWidth: .infinity)
                 Divider().frame(height: 30)
                 VStack(spacing: 2) {
-                    Text("Portfolio").font(.system(size: 11)).foregroundColor(.secondary)
-                    Text(appState.currentPersona.invested.inrFormatted)
-                        .font(.system(size: 15, weight: .bold))
-                }
-                .frame(maxWidth: .infinity)
+                    Text(t(lang, "portfolio_lbl")).font(.system(size: 11)).foregroundColor(.secondary)
+                    Text(appState.currentPersona.invested.inrFormatted).font(.system(size: 15, weight: .bold))
+                }.frame(maxWidth: .infinity)
                 Divider().frame(height: 30)
                 VStack(spacing: 2) {
-                    Text("Net Worth").font(.system(size: 11)).foregroundColor(.secondary)
-                    Text(appState.currentPersona.networth.inrFormatted)
-                        .font(.system(size: 15, weight: .bold))
-                }
-                .frame(maxWidth: .infinity)
+                    Text(t(lang, "net_worth_lbl")).font(.system(size: 11)).foregroundColor(.secondary)
+                    Text(appState.currentPersona.networth.inrFormatted).font(.system(size: 15, weight: .bold))
+                }.frame(maxWidth: .infinity)
             }
             .padding(.vertical, 12)
             .background(Color(.systemGroupedBackground))
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .padding(16)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.large))
-        .cardShadow()
+        .padding(16).background(Color(.systemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.large)).cardShadow()
     }
 
     private var scoreColor: Color {
@@ -244,47 +230,46 @@ struct DashboardView: View {
 
     // MARK: - Insights
     private var insightsSection: some View {
-        VStack(spacing: 12) {
+        let lang = appState.language
+        return VStack(spacing: 12) {
             InsightCard(
                 icon: "bolt.fill", iconBg: Color(hex: "#fef3c7"), iconFg: Color(hex: "#d97706"),
-                tag: "OPTIMIZATION TIP", title: "Emergency Buffer Alert",
-                desc: "Based on your recent outflow, we recommend moving ₹1,20,000 to a high-yield savings account to maintain a 6-month buffer.",
-                buttonText: "Execute Optimization"
-            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "Emergency buffer optimization initiated!" }, metadata: ["actionType": "REBALANCE", "amount": 120000]) } }
+                tag: t(lang, "optimization_tip"), title: t(lang, "emergency_buffer"),
+                desc: t(lang, "emergency_desc"), buttonText: t(lang, "execute_opt")
+            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "✅ " + t(lang, "execute_opt") }, metadata: ["actionType": "REBALANCE", "amount": 120000]) } }
 
             InsightCard(
                 icon: "arrow.up.right", iconBg: Color(hex: "#ede9fe"), iconFg: Color(hex: "#7c3aed"),
-                tag: "INVESTMENT STRATEGY", title: "Sector Rotation Signal",
-                desc: "Tech allocation has drifted 8.4% above target. Historical twins are rotating 4% into Emerging Markets this week.",
-                buttonText: "Review Analysis"
-            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "Sector rotation analysis saved!" }, metadata: ["actionType": "REBALANCE", "amount": 50000]) } }
+                tag: t(lang, "investment_strat"), title: t(lang, "sector_rotation"),
+                desc: t(lang, "sector_desc"), buttonText: t(lang, "review_analysis")
+            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "✅ " + t(lang, "review_analysis") }, metadata: ["actionType": "REBALANCE", "amount": 50000]) } }
 
             InsightCard(
                 icon: "book.fill", iconBg: Color(hex: "#dbeafe"), iconFg: Color(hex: "#1d4ed8"),
-                tag: "TAX INTELLIGENCE", title: "Tax Harvesting Window",
-                desc: "You have ₹42,205 in unrealized losses that could offset Q4 capital gains if liquidated before October 31st.",
-                buttonText: "Simulate Impact"
-            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "Tax harvest impact simulated!" }, metadata: ["actionType": "LIQUIDATE", "amount": 42205]) } }
+                tag: t(lang, "tax_intel"), title: t(lang, "tax_harvest"),
+                desc: t(lang, "tax_desc"), buttonText: t(lang, "simulate_impact")
+            ) { Task { await vm.executeSecurityGate(action: { vm.toast = "✅ " + t(lang, "simulate_impact") }, metadata: ["actionType": "LIQUIDATE", "amount": 42205]) } }
         }
     }
 
     // MARK: - Goals Section
     private var goalsSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let lang = appState.language
+        return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Your Goals").font(.system(size: 16, weight: .bold))
+                Text(t(lang, "your_goals")).font(.system(size: 16, weight: .bold))
                 Spacer()
-                Text("\(vm.goals.count) active").font(.system(size: 12)).foregroundColor(.secondary)
+                Text("\(vm.goals.count) \(t(lang, "active"))").font(.system(size: 12)).foregroundColor(.secondary)
             }
 
             HStack(spacing: 10) {
-                TextField("Add a goal (e.g. Buy a Car)", text: $vm.newGoalTitle)
+                TextField(t(lang, "add_goal_ph"), text: $vm.newGoalTitle)
                     .textFieldStyle(.roundedBorder).font(.system(size: 14))
                     .onSubmit { Task { await vm.addGoal() } }
                 Button(action: { Task { await vm.addGoal() } }) {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                        Text("Add")
+                        Text(t(lang, "add"))
                     }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white)
@@ -297,7 +282,7 @@ struct DashboardView: View {
             if vm.goals.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: "target").foregroundColor(.secondary)
-                    Text("No goals yet — add one to start tracking.").font(.system(size: 13)).foregroundColor(.secondary)
+                    Text(t(lang, "no_goals")).font(.system(size: 13)).foregroundColor(.secondary)
                 }
                 .padding(.vertical, 8)
             } else {
@@ -354,23 +339,31 @@ struct DashboardView: View {
             }
         }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
-            // Language picker
+            // Language picker — globe + 2-letter code (no emoji, avoids iOS 16 rendering bug)
             Menu {
                 ForEach(Languages.all) { lang in
                     Button { appState.setLanguage(lang.id) } label: {
-                        Label("\(lang.flag) \(lang.label)", systemImage: appState.language == lang.id ? "checkmark" : "")
+                        if appState.language == lang.id {
+                            Label(lang.label, systemImage: "checkmark")
+                        } else {
+                            Text(lang.label)
+                        }
                     }
                 }
             } label: {
-                HStack(spacing: 3) {
-                    Text(Languages.current(appState.language).flag)
-                    Image(systemName: "chevron.down").font(.system(size: 9))
+                HStack(spacing: 4) {
+                    Image(systemName: "globe")
+                        .font(.system(size: 14))
+                    Text(appState.language.uppercased())
+                        .font(.system(size: 11, weight: .bold))
                 }
-                .font(.system(size: 16))
                 .foregroundColor(Color(hex: "#005f52"))
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(Color(hex: "#f0fdfa"))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
-            // Dark mode
+            // Dark mode toggle
             Button(action: appState.toggleDark) {
                 Image(systemName: appState.darkMode ? "sun.max.fill" : "moon.fill")
                     .font(.system(size: 15))
@@ -395,10 +388,10 @@ struct DashboardView: View {
 
     // MARK: - Settings Sheet
     private var settingsSheet: some View {
-        NavigationStack {
+        let lang = appState.language
+        return NavigationStack {
             Form {
-                // Persona switcher
-                Section("Switch Demo Profile") {
+                Section(t(lang, "switch_profile")) {
                     ForEach([("arjun","Arjun Mehta","Aggressive · ₹87L"),
                              ("priya","Priya Sharma","Balanced · ₹9.8L"),
                              ("ramesh","Ramesh Kumar","Conservative · ₹45.2L")],
@@ -424,58 +417,53 @@ struct DashboardView: View {
                 }
 
                 Section {
-                    Toggle("Night Lock", isOn: $vm.nightLock.enabled)
+                    Toggle(t(lang, "enable_night_lock"), isOn: $vm.nightLock.enabled)
                         .tint(Color(hex: "#005f52"))
                         .onChange(of: vm.nightLock.enabled) { _ in Task { await vm.saveNightLock() } }
                     if vm.nightLock.enabled {
                         HStack {
-                            Text("Start")
+                            Text(t(lang, "lock_start"))
                             Spacer()
                             TextField("22:00", text: $vm.nightLock.start)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                                .multilineTextAlignment(.center)
+                                .textFieldStyle(.roundedBorder).frame(width: 80).multilineTextAlignment(.center)
                         }
                         HStack {
-                            Text("End")
+                            Text(t(lang, "lock_end"))
                             Spacer()
                             TextField("07:00", text: $vm.nightLock.end)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                                .multilineTextAlignment(.center)
+                                .textFieldStyle(.roundedBorder).frame(width: 80).multilineTextAlignment(.center)
                         }
-                        Button("Save Night Lock") { Task { await vm.saveNightLock() } }
+                        Button(t(lang, "save_night_lock")) { Task { await vm.saveNightLock() } }
                             .foregroundColor(Color(hex: "#005f52"))
                     }
-                } header: { Text("🌙 Transaction Night Lock") }
-                 footer: { Text("Block transactions placed during sleep hours.") }
+                } header: { Text("🌙 \(t(lang, "night_lock"))") }
+                 footer: { Text(t(lang, "night_lock_footer")) }
 
-                Section("👁️ Trusted Contact (Nominee)") {
-                    TextField("Contact Name", text: $vm.nomineeInput.name)
-                    TextField("Phone (+91...)", text: $vm.nomineeInput.phone)
-                        .keyboardType(.phonePad)
-                    TextField("Relation (Spouse, Parent...)", text: $vm.nomineeInput.relation)
-                    Toggle("Enable Nominee Emergency Mode", isOn: $vm.nomineeInput.isEmergencyHeir)
+                Section("👁️ \(t(lang, "trusted_contact"))") {
+                    TextField(t(lang, "contact_name"), text: $vm.nomineeInput.name)
+                    TextField(t(lang, "contact_phone"), text: $vm.nomineeInput.phone).keyboardType(.phonePad)
+                    TextField(t(lang, "contact_relation"), text: $vm.nomineeInput.relation)
+                    Toggle(t(lang, "nominee_mode"), isOn: $vm.nomineeInput.isEmergencyHeir)
                         .tint(Color(hex: "#dc2626"))
-                    Button("Save Nominee Settings") {
+                    Button(t(lang, "save_nominee")) {
                         Task { await vm.saveNominee() }
                         showSettings = false
-                        vm.toast = "Nominee settings saved"
+                        vm.toast = "✅ \(t(lang, "save_nominee"))"
                     }
                     .foregroundColor(Color(hex: "#005f52"))
                 }
 
-                Section("Account") {
+                Section {
                     Button(role: .destructive, action: appState.logout) {
-                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        Label(t(lang, "sign_out"), systemImage: "rectangle.portrait.and.arrow.right")
                     }
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(t(lang, "settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { showSettings = false }
+                    Button(t(lang, "done")) { showSettings = false }
                         .foregroundColor(Color(hex: "#005f52"))
                 }
             }

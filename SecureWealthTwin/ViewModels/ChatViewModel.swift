@@ -176,10 +176,7 @@ final class ChatViewModel: ObservableObject {
         speechSynthesizer.speak(utterance)
     }
 
-    let starters = [
-        "What is my biggest financial risk?",
-        "How can I reach my goal faster?",
-        "Should I continue SIPs in this market?",
-        "How to maximise 80C tax savings?",
-    ]
+    func starters(for lang: String) -> [String] {
+        [t(lang, "starter_1"), t(lang, "starter_2"), t(lang, "starter_3"), t(lang, "starter_4")]
+    }
 }

@@ -41,44 +41,32 @@ struct ChatView: View {
     // MARK: - Header
 
     private var chatHeader: some View {
-        HStack(spacing: 12) {
+        let lang = appState.language
+        return HStack(spacing: 12) {
             ZStack {
                 Circle().fill(Color(hex: "#005f52")).frame(width: 38, height: 38)
                 Text("W").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
-                Circle()
-                    .fill(Color(hex: "#22c55e"))
-                    .frame(width: 10, height: 10)
-                    .offset(x: 13, y: 13)
+                Circle().fill(Color(hex: "#22c55e")).frame(width: 10, height: 10).offset(x: 13, y: 13)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text("SecureWealth AI")
-                    .font(.system(size: 15, weight: .semibold))
-                Text(vm.apiDown ? "Offline — showing tips" : "Online · Powered by Llama 3.3")
+                Text(t(lang, "ai_coach_title")).font(.system(size: 15, weight: .semibold))
+                Text(vm.apiDown ? t(lang, "ai_offline") : t(lang, "ai_online"))
                     .font(.system(size: 11))
                     .foregroundColor(vm.apiDown ? Color(hex: "#d97706") : Color(hex: "#22c55e"))
             }
             Spacer()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color(.systemBackground))
+        .padding(.horizontal, 16).padding(.vertical, 12).background(Color(.systemBackground))
     }
 
-    // MARK: - API Down Banner
-
     private var apiDownBanner: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundColor(Color(hex: "#d97706"))
-                .font(.system(size: 12))
-            Text("AI service offline — showing general tips.")
-                .font(.system(size: 12))
-                .foregroundColor(Color(hex: "#92400e"))
+        let lang = appState.language
+        return HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundColor(Color(hex: "#d97706")).font(.system(size: 12))
+            Text(t(lang, "ai_banner")).font(.system(size: 12)).foregroundColor(Color(hex: "#92400e"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 9)
-        .background(Color(hex: "#fef3c7"))
+        .padding(.horizontal, 16).padding(.vertical, 9).background(Color(hex: "#fef3c7"))
     }
 
     // MARK: - Starter Chips
@@ -86,7 +74,7 @@ struct ChatView: View {
     private var starterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                ForEach(vm.starters, id: \.self) { prompt in
+                ForEach(vm.starters(for: appState.language), id: \.self) { prompt in
                     Button(action: { Task { await vm.send(prompt) } }) {
                         Text(prompt)
                             .font(.system(size: 12))
@@ -132,7 +120,7 @@ struct ChatView: View {
 
     private var inputBar: some View {
         HStack(spacing: 10) {
-            TextField("Ask anything about your finances…", text: $vm.inputText, axis: .vertical)
+            TextField(t(appState.language, "ask_anything"), text: $vm.inputText, axis: .vertical)
                 .font(.system(size: 14))
                 .lineLimit(1...4)
                 .padding(.horizontal, 14)
