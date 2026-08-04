@@ -1,0 +1,52 @@
+# ─── macOS ───────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ─── Xcode ───────────────────────────────────────
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.moved-aside
+*.hmap
+*.ipa
+*.xcarchive
+Pods/
+
+# ─── Swift Package Manager ────────────────────────
+.build/
+.swiftpm/
+
+# ─── Node / Backend ──────────────────────────────
+backend/node_modules/
+backend/dist/
+backend/logs/
+backend/.env
+backend/prisma/migrations/
+
+# ─── Cloned source repo (not needed in push) ─────
+cloned_securewealthtwinapp/
+
+# ─── Environment files ───────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Editors ─────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── Logs ────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+
+# ─── Coverage ────────────────────────────────────
+coverage/

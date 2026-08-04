@@ -1,0 +1,632 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  PREMIUM
+  ADMIN
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AccountType {
+  SAVINGS
+  CHECKING
+  INVESTMENT
+  CREDIT
+  LOAN
+  FIXED_DEPOSIT
+  PPF
+  NPS
+  GOLD
+  REAL_ESTATE
+  OTHER
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum TransactionCategory {
+  SALARY
+  INVESTMENT
+  DIVIDEND
+  RENT
+  FOOD
+  SHOPPING
+  DINING
+  UTILITIES
+  MEDICAL
+  TRANSPORT
+  EDUCATION
+  ENTERTAINMENT
+  EMI
+  INSURANCE
+  TAX
+  TRANSFER
+  OTHER
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  ABANDONED
+}
+
+enum GoalCategory {
+  HOUSE
+  CAR
+  EDUCATION
+  RETIREMENT
+  TRAVEL
+  EMERGENCY_FUND
+  WEDDING
+  BUSINESS
+  OTHER
+}
+
+enum RiskProfile {
+  CONSERVATIVE
+  MODERATE
+  BALANCED
+  AGGRESSIVE
+  VERY_AGGRESSIVE
+}
+
+enum InvestmentType {
+  EQUITY_MF
+  DEBT_MF
+  HYBRID_MF
+  ELSS
+  INDEX_FUND
+  ETF
+  STOCKS
+  BONDS
+  FD
+  PPF
+  NPS
+  GOLD
+  REAL_ESTATE
+  CRYPTO
+  OTHER
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum NotificationType {
+  GOAL_PROGRESS
+  BUDGET_ALERT
+  INVESTMENT_ALERT
+  AI_INSIGHT
+  SECURITY_ALERT
+  SYSTEM
+  WEEKLY_REPORT
+  MONTHLY_REPORT
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// ─────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  phone             String?   @unique
+  passwordHash      String?
+  name              String
+  avatarUrl         String?
+  dateOfBirth       DateTime?
+  panNumber         String?   @unique
+  aadhaarHash       String?
+  occupation        String?
+  annualIncome      Float?
+  role              UserRole  @default(USER)
+  kycStatus         KycStatus @default(PENDING)
+  riskProfile       RiskProfile @default(BALANCED)
+  preferredLanguage String    @default("en")
+  darkMode          Boolean   @default(false)
+  voiceEnabled      Boolean   @default(true)
+  
+  // Auth
+  emailVerified     Boolean   @default(false)
+  emailVerifyToken  String?
+  passwordResetToken String?
+  passwordResetExpiry DateTime?
+  refreshTokenHash  String?
+  
+  // OAuth
+  googleId          String?   @unique
+  appleId           String?   @unique
+  
+  // Security features
+  nightLockEnabled  Boolean   @default(false)
+  nightLockStart    String?   @default("22:00")
+  nightLockEnd      String?   @default("07:00")
+  twoFactorEnabled  Boolean   @default(false)
+  twoFactorSecret   String?
+  
+  // Nominee
+  nomineeName       String?
+  nomineePhone      String?
+  nomineeRelation   String?
+  isEmergencyHeirMode Boolean @default(false)
+  
+  // Computed/cached
+  healthScore       Int       @default(0)
+  healthScoreUpdatedAt DateTime?
+  netWorth          Float     @default(0)
+  netWorthUpdatedAt DateTime?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  lastLoginAt       DateTime?
+  
+  // Relations
+  accounts          Account[]
+  transactions      Transaction[]
+  goals             Goal[]
+  investments       Investment[]
+  chatSessions      ChatSession[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+  fraudEvents       FraudEvent[]
+  insights          AiInsight[]
+  budgets           Budget[]
+  scheduledJobs     ScheduledJob[]
+  featureFlags      UserFeatureFlag[]
+  
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// ACCOUNT (linked financial accounts)
+// ─────────────────────────────────────────────
+
+model Account {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name        String
+  type        AccountType
+  institution String?
+  accountNumber String?   // masked
+  balance     Float       @default(0)
+  currency    String      @default("INR")
+  isLinked    Boolean     @default(false) // via account aggregator
+  providerId  String?     // external provider ID
+  providerName String?    // "Plaid", "Yodlee", etc.
+  isActive    Boolean     @default(true)
+  
+  // For investments
+  currentValue Float?
+  investedValue Float?
+  xirr         Float?
+  
+  metadata    Json?
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  transactions Transaction[]
+  
+  @@index([userId])
+  @@index([type])
+  @@map("accounts")
+}
+
+// ─────────────────────────────────────────────
+// TRANSACTION
+// ─────────────────────────────────────────────
+
+model Transaction {
+  id          String              @id @default(uuid())
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId   String?
+  account     Account?            @relation(fields: [accountId], references: [id])
+  
+  type        TransactionType
+  amount      Float
+  currency    String              @default("INR")
+  category    TransactionCategory @default(OTHER)
+  description String?
+  merchant    String?
+  date        DateTime
+  
+  // Flags
+  isRecurring Boolean            @default(false)
+  isSIP       Boolean            @default(false)
+  isEMI       Boolean            @default(false)
+  
+  // Fraud
+  riskScore   Int                @default(0)
+  isFlagged   Boolean            @default(false)
+  
+  metadata    Json?
+  
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  
+  @@index([userId])
+  @@index([date])
+  @@index([category])
+  @@index([userId, date])
+  @@map("transactions")
+}
+
+// ─────────────────────────────────────────────
+// INVESTMENT
+// ─────────────────────────────────────────────
+
+model Investment {
+  id              String         @id @default(uuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name            String
+  type            InvestmentType
+  ticker          String?
+  isin            String?
+  
+  units           Float?
+  purchasePrice   Float?
+  currentPrice    Float?
+  investedAmount  Float          @default(0)
+  currentValue    Float          @default(0)
+  gainLoss        Float          @default(0)
+  gainLossPct     Float          @default(0)
+  xirr            Float?
+  
+  sipAmount       Float?
+  sipFrequency    String?        // "MONTHLY", "WEEKLY"
+  sipDate         Int?           // day of month
+  sipActive       Boolean        @default(false)
+  
+  startDate       DateTime?
+  maturityDate    DateTime?
+  
+  metadata        Json?
+  priceHistory    Json?          // cached price history
+  
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  @@index([userId])
+  @@index([type])
+  @@map("investments")
+}
+
+// ─────────────────────────────────────────────
+// GOAL
+// ─────────────────────────────────────────────
+
+model Goal {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title           String
+  description     String?
+  category        GoalCategory @default(OTHER)
+  icon            String?
+  
+  targetAmount    Float
+  currentAmount   Float        @default(0)
+  monthlyContrib  Float        @default(0)
+  expectedReturn  Float        @default(8.0) // annual %
+  
+  deadline        DateTime?
+  status          GoalStatus   @default(ACTIVE)
+  priority        Int          @default(1)
+  
+  // Computed
+  progressPct     Float        @default(0)
+  projectedMonths Int?
+  onTrack         Boolean      @default(true)
+  
+  metadata        Json?
+  
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  
+  @@index([userId])
+  @@index([status])
+  @@map("goals")
+}
+
+// ─────────────────────────────────────────────
+// BUDGET
+// ─────────────────────────────────────────────
+
+model Budget {
+  id          String              @id @default(uuid())
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  category    TransactionCategory
+  monthlyLimit Float
+  month       Int                 // 1-12
+  year        Int
+  spent       Float               @default(0)
+  
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  
+  @@unique([userId, category, month, year])
+  @@index([userId])
+  @@map("budgets")
+}
+
+// ─────────────────────────────────────────────
+// AI / CHAT
+// ─────────────────────────────────────────────
+
+model ChatSession {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title       String?
+  isActive    Boolean   @default(true)
+  totalTokens Int       @default(0)
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  messages    ChatMessage[]
+  
+  @@index([userId])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id          String      @id @default(uuid())
+  sessionId   String
+  session     ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  
+  role        String      // "user" | "assistant" | "system" | "tool"
+  content     String      @db.Text
+  toolCalls   Json?
+  toolResults Json?
+  
+  inputTokens   Int       @default(0)
+  outputTokens  Int       @default(0)
+  model         String?
+  latencyMs     Int?
+  
+  createdAt   DateTime    @default(now())
+  
+  @@index([sessionId])
+  @@map("chat_messages")
+}
+
+// ─────────────────────────────────────────────
+// AI INSIGHTS
+// ─────────────────────────────────────────────
+
+model AiInsight {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        String    // "portfolio", "spending", "goal", "tax", "market"
+  title       String
+  content     String    @db.Text
+  data        Json?
+  priority    Int       @default(1)
+  isRead      Boolean   @default(false)
+  expiresAt   DateTime?
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([type])
+  @@map("ai_insights")
+}
+
+// ─────────────────────────────────────────────
+// FRAUD / SECURITY
+// ─────────────────────────────────────────────
+
+model FraudEvent {
+  id              String    @id @default(uuid())
+  userId          String?
+  user            User?     @relation(fields: [userId], references: [id])
+  
+  actionType      String
+  amount          Float?
+  deviceId        String?
+  ipAddress       String?
+  
+  riskScore       Int
+  decision        String    // "ALLOW" | "WARN" | "BLOCK" | "HONEYPOT_TRIGGERED"
+  signals         Json      // triggered signals
+  
+  timestamp       DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([decision])
+  @@index([timestamp])
+  @@map("fraud_events")
+}
+
+// ─────────────────────────────────────────────
+// AUDIT LOG
+// ─────────────────────────────────────────────
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+  
+  action      String
+  resource    String?
+  resourceId  String?
+  oldValue    Json?
+  newValue    Json?
+  ipAddress   String?
+  userAgent   String?
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        NotificationType
+  title       String
+  body        String
+  data        Json?
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  
+  // Push
+  pushSent    Boolean          @default(false)
+  pushToken   String?
+  
+  // Email
+  emailSent   Boolean          @default(false)
+  
+  createdAt   DateTime         @default(now())
+  
+  @@index([userId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────
+// MARKET DATA CACHE
+// ─────────────────────────────────────────────
+
+model MarketDataSnapshot {
+  id          String    @id @default(uuid())
+  symbol      String
+  name        String?
+  price       Float
+  change      Float?
+  changePct   Float?
+  volume      Float?
+  marketCap   Float?
+  data        Json?
+  source      String?   // "yahoo", "alpha_vantage", "mock"
+  
+  capturedAt  DateTime  @default(now())
+  
+  @@unique([symbol, capturedAt])
+  @@index([symbol])
+  @@map("market_data_snapshots")
+}
+
+// ─────────────────────────────────────────────
+// SCHEDULED JOBS
+// ─────────────────────────────────────────────
+
+model ScheduledJob {
+  id          String    @id @default(uuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id])
+  
+  name        String
+  type        String
+  status      JobStatus @default(PENDING)
+  payload     Json?
+  result      Json?
+  error       String?
+  
+  scheduledAt DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([status])
+  @@index([scheduledAt])
+  @@map("scheduled_jobs")
+}
+
+// ─────────────────────────────────────────────
+// ADMIN / FEATURE FLAGS
+// ─────────────────────────────────────────────
+
+model FeatureFlag {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  enabled     Boolean   @default(false)
+  rolloutPct  Int       @default(0) // 0-100
+  metadata    Json?
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  userFlags   UserFeatureFlag[]
+  
+  @@map("feature_flags")
+}
+
+model UserFeatureFlag {
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flagId      String
+  flag        FeatureFlag @relation(fields: [flagId], references: [id], onDelete: Cascade)
+  enabled     Boolean     @default(true)
+  
+  @@id([userId, flagId])
+  @@map("user_feature_flags")
+}
+
+model SystemMetric {
+  id          String    @id @default(uuid())
+  name        String
+  value       Float
+  unit        String?
+  tags        Json?
+  
+  recordedAt  DateTime  @default(now())
+  
+  @@index([name])
+  @@index([recordedAt])
+  @@map("system_metrics")
+}
