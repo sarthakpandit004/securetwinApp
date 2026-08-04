@@ -63,7 +63,7 @@
 		1DD157CA4BB16547A6B52F06 /* NetWorthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetWorthViewModel.swift; sourceTree = "<group>"; };
 		1E7CB50B7642C38732D204B5 /* LocalizationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationModel.swift; sourceTree = "<group>"; };
 		260B74F862A746034B5061AC /* UserDefaultsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsManager.swift; sourceTree = "<group>"; };
-		299646FEE21DF5CB5A18C76C /* SecureWealthTwin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SecureWealthTwin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		299646FEE21DF5CB5A18C76C /* SecureWealthTwin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SecureWealthTwin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2C28CC9C07980D196071E42B /* GoalsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalsViewModel.swift; sourceTree = "<group>"; };
 		3CECE7F9C73B5C3C021D3E7F /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		4D32DB27DA0FA18E96AC7948 /* AlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsView.swift; sourceTree = "<group>"; };
@@ -374,7 +374,6 @@
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					6C87769E96F97020CE8423E4 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					E555558C9B41505404ACDE6C = {
@@ -634,6 +633,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = UWZ448UAS9;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = SecureWealthTwin/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -656,6 +656,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = UWZ448UAS9;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = SecureWealthTwin/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

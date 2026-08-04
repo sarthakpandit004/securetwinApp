@@ -7,6 +7,7 @@
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 *.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+**/*.xcuserstate
 build/
 DerivedData/
 *.ipa
