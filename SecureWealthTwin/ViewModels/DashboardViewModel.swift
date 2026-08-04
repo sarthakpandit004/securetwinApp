@@ -53,8 +53,15 @@ final class DashboardViewModel: ObservableObject {
     func setUserId(_ id: Int) { legacyUserId = id }
 
     private func fetchDashboard() async {
+        // If a newly registered user has a UUID, use it directly; otherwise use legacy int
+        let userIdForAPI: String
+        if let uuid = UserDefaultsManager.shared.registeredUserUUID {
+            userIdForAPI = uuid
+        } else {
+            userIdForAPI = "\(legacyUserId)"
+        }
         do {
-            let res = try await APIClient.shared.fetchDashboard(userId: legacyUserId)
+            let res = try await APIClient.shared.fetchDashboardByStringId(userId: userIdForAPI)
             profileName = res.user?.name ?? "User"
             healthScore = res.user?.healthScore ?? 72
             transactions = res.transactions ?? []

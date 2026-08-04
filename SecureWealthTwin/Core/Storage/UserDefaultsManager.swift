@@ -29,6 +29,7 @@ final class UserDefaultsManager {
 
     func clearUser() {
         defaults.removeObject(forKey: "swt_user")
+        defaults.removeObject(forKey: "swt_registered_uuid")
     }
 
     // Preferences
@@ -102,5 +103,11 @@ final class UserDefaultsManager {
     // Points to the NestJS backend with versioned API prefix
     get { defaults.string(forKey: "api_base_url") ?? "http://localhost:8000/api/v1" }
     set { defaults.set(newValue, forKey: "api_base_url") }
+  }
+
+  // UUID for newly registered users — used directly as API userId
+  var registeredUserUUID: String? {
+    get { defaults.string(forKey: "swt_registered_uuid") }
+    set { defaults.set(newValue, forKey: "swt_registered_uuid") }
   }
 }

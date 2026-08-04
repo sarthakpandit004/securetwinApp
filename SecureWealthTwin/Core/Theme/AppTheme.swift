@@ -34,7 +34,7 @@ final class AppState: ObservableObject {
 
     func logout() {
         KeychainManager.shared.deleteToken()
-        UserDefaultsManager.shared.clearUser()
+        UserDefaultsManager.shared.clearUser()   // also clears registeredUserUUID
         authStep = .login
         personaKey = "priya"
     }

@@ -141,7 +141,7 @@ struct DashboardView: View {
                 .overlay(Circle().stroke(Color(hex: "#14b8a6"), lineWidth: 2))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(t(lang, "hi_greeting")), \(vm.profileName.components(separatedBy: " ").first ?? vm.profileName) 👋")
+                    Text("\(t(lang, "hi_greeting")), \(vm.profileName.components(separatedBy: " ").first ?? vm.profileName)")
                         .font(.system(size: 20, weight: .bold))
                     Text(vm.emergencyHeirMode ? t(lang, "nominee_access") : t(lang, "premium_member"))
                         .font(.system(size: 10, weight: .bold))

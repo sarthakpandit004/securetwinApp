@@ -96,12 +96,19 @@ final class RegisterViewModel: ObservableObject {
                 riskProfile:  riskProfiles[riskIdx]
             )
 
-            // Save token + user exactly like login does
+            // Save JWT token
             KeychainManager.shared.token = res.accessToken
-            let userData = UserData(userId: res.user.userId ?? 0, name: res.user.name ?? fullName)
+
+            // Store the real UUID so dashboard/API calls use the new user's data
+            if let uuid = res.user.id {
+                UserDefaultsManager.shared.registeredUserUUID = uuid
+            }
+
+            // Store minimal user info
+            let userData = UserData(userId: 0, name: res.user.name ?? fullName)
             UserDefaultsManager.shared.storedUser = userData
 
-            // Map to persona
+            // Use balanced persona as display template; real data loads from backend
             let personaMap: [String: String] = ["AGGRESSIVE": "arjun", "CONSERVATIVE": "ramesh"]
             appState?.personaKey = personaMap[riskProfiles[riskIdx]] ?? "priya"
             appState?.authStep = .otp
@@ -110,9 +117,10 @@ final class RegisterViewModel: ObservableObject {
             errorMsg = msg
         } catch {
             // Offline fallback — save locally and proceed
-            let userData = UserData(userId: Int.random(in: 100...9999), name: fullName)
+            let tempId = Int.random(in: 100...9999)
+            let userData = UserData(userId: tempId, name: fullName)
             UserDefaultsManager.shared.storedUser = userData
-            KeychainManager.shared.token = "demo-token-new-\(userData.userId)"
+            KeychainManager.shared.token = "demo-token-new-\(tempId)"
             appState?.personaKey = riskProfiles[riskIdx] == "AGGRESSIVE" ? "arjun" : "priya"
             appState?.authStep = .otp
         }

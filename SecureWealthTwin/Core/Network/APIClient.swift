@@ -125,6 +125,11 @@ final class APIClient {
         return try await perform(makeRequest(path: "/user/\(userId)/dashboard"))
     }
 
+    // UUID-aware version — used for newly registered users
+    func fetchDashboardByStringId(userId: String) async throws -> DashboardResponse {
+        return try await perform(makeRequest(path: "/user/\(userId)/dashboard"))
+    }
+
     func fetchGoals(userId: Int) async throws -> [GoalItem] {
         return try await perform(makeRequest(path: "/user/\(userId)/goals"))
     }

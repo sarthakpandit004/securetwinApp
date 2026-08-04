@@ -28,14 +28,14 @@ struct LegacyUserData: Codable {
     let role: String?
 }
 
-// Register response
+// Register response — backend returns UUID as "id", not "userId"
 struct RegisterResponse: Codable {
     let accessToken: String
     let refreshToken: String?
     let user: RegisteredUser
 
     struct RegisteredUser: Codable {
-        let userId: Int?
+        let id: String?          // UUID from backend /auth/register
         let name: String?
         let email: String?
         let role: String?
