@@ -383,7 +383,6 @@ struct PillarCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(pillar.icon).font(.system(size: 28))
                 Spacer()
                 Text(pillar.badge)
                     .font(.system(size: 10, weight: .semibold))
