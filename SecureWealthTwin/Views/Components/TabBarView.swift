@@ -1,5 +1,64 @@
 import SwiftUI
 
+// MARK: - Floating AI Button (visible on every tab except Chat)
+
+struct FloatingAIButton: View {
+    let action: () -> Void
+    @State private var pulsing = false
+    @State private var bounce = false
+
+    var body: some View {
+        Button(action: { action(); Haptic.medium() }) {
+            ZStack {
+                // Pulse ring
+                Circle()
+                    .fill(Color(hex: "#005f52").opacity(0.25))
+                    .frame(width: 66, height: 66)
+                    .scaleEffect(pulsing ? 1.25 : 1.0)
+                    .opacity(pulsing ? 0 : 0.6)
+                    .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: pulsing)
+
+                // Main button
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: "#14b8a6"), Color(hex: "#005f52")],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 54, height: 54)
+                    .shadow(color: Color(hex: "#005f52").opacity(0.45), radius: 12, x: 0, y: 6)
+                    .scaleEffect(bounce ? 0.92 : 1.0)
+
+                // Icon
+                VStack(spacing: 1) {
+                    Text("W")
+                        .font(.system(size: 18, weight: .black, design: .rounded))
+                        .foregroundColor(.white)
+                    Text("AI")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundColor(.white.opacity(0.85))
+                        .tracking(1)
+                }
+
+                // Online dot
+                Circle()
+                    .fill(Color(hex: "#22c55e"))
+                    .frame(width: 11, height: 11)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                    .offset(x: 18, y: -18)
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+        .onAppear { pulsing = true }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in withAnimation(.spring(duration: 0.15)) { bounce = true } }
+                .onEnded { _ in withAnimation(.spring(duration: 0.3)) { bounce = false } }
+        )
+    }
+}
+
 // MARK: - Tab identifiers
 
 enum AppTab: String, CaseIterable {
@@ -42,6 +101,7 @@ struct MainTabView: View {
     @State private var selectedTab: AppTab = .dashboard
     @State private var showFraudModal: Bool = false
     @State private var showConsentModal: Bool = false
+    @State private var showAIChat: Bool = false
 
     var body: some View {
         ZStack {
@@ -144,6 +204,34 @@ struct MainTabView: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .animation(.spring(duration: 0.35), value: suc)
             }
+
+            // ─── Floating AI Button (hidden on Chat tab) ──────────────────
+            if selectedTab != .chat {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        FloatingAIButton { showAIChat = true }
+                            .padding(.trailing, 20)
+                            .padding(.bottom, 90) // above tab bar
+                    }
+                }
+                .zIndex(900)
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
+                .animation(.spring(response: 0.4, dampingFraction: 0.7), value: selectedTab)
+            }
+        }
+        .sheet(isPresented: $showAIChat) {
+            NavigationStack {
+                ChatView()
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            Button("Done") { showAIChat = false }
+                                .foregroundColor(Color(hex: "#005f52"))
+                        }
+                    }
+            }
+            .environmentObject(appState)
         }
         .task {
             await checkHealth()
