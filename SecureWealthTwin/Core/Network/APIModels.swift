@@ -28,6 +28,20 @@ struct LegacyUserData: Codable {
     let role: String?
 }
 
+// Register response
+struct RegisterResponse: Codable {
+    let accessToken: String
+    let refreshToken: String?
+    let user: RegisteredUser
+
+    struct RegisteredUser: Codable {
+        let userId: Int?
+        let name: String?
+        let email: String?
+        let role: String?
+    }
+}
+
 // Full user profile from /auth/profile
 struct FullUserData: Codable {
     let userId: String?
@@ -65,6 +79,7 @@ struct UserData: Codable {
     let userId: Int
     let name: String
     var healthScore: Int?
+    init(userId: Int, name: String) { self.userId = userId; self.name = name }
     var nightLockEnabled: Bool?
     var nightLockStart: String?
     var nightLockEnd: String?

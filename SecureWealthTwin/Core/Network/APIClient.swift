@@ -77,6 +77,18 @@ final class APIClient {
 
     // MARK: - Auth
 
+    func register(name: String, email: String, phone: String?, password: String,
+                  panNumber: String?, occupation: String?, annualIncome: Double?, riskProfile: String) async throws -> RegisterResponse {
+        var body: [String: Any] = ["name": name, "email": email, "password": password]
+        if let phone     { body["phone"]        = phone }
+        if let pan       = panNumber { body["panNumber"]   = pan }
+        if let occ       = occupation { body["occupation"]  = occ }
+        if let income    = annualIncome { body["annualIncome"] = income }
+        body["riskProfile"] = riskProfile
+        let req = makeRequest(path: "/auth/register", method: "POST", body: body, requiresAuth: false)
+        return try await perform(req)
+    }
+
     func login(userId: Int, password: String, deviceId: String, username: String? = nil) async throws -> LoginResponse {
         var body: [String: Any] = ["password": password, "deviceId": deviceId]
         if let uname = username, !uname.isEmpty, Int(uname) == nil {
