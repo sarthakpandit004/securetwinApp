@@ -164,23 +164,30 @@ struct MainTabView: View {
                 }
             }
 
-            // Global amber banner (service unavailable)
+            // Amber banner — only show when backend is truly unreachable, auto-hide when back
             if appState.showAmberBanner {
                 VStack {
                     HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
+                        Image(systemName: "wifi.exclamationmark")
                             .font(.system(size: 13))
-                        Text("Some services are unavailable. Demo mode active.")
-                            .font(.system(size: 13, weight: .semibold))
+                        Text("Connecting to server… Demo data shown.")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
+                        Button(action: { appState.showAmberBanner = false }) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(.white.opacity(0.8))
+                        }
                     }
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 8)
                     .padding(.horizontal, 16)
-                    .background(Color(hex: "#d97706"))
+                    .background(Color(hex: "#f59e0b"))
                     Spacer()
                 }
                 .zIndex(500)
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
 
             // Global toast notifications
@@ -240,11 +247,16 @@ struct MainTabView: View {
     }
 
     private func checkHealth() async {
-        do {
-            _ = try await APIClient.shared.checkHealth()
-            appState.showAmberBanner = false
-        } catch {
-            appState.showAmberBanner = true
+        // Retry up to 3 times before showing banner (avoids false alarm on startup)
+        for attempt in 1...3 {
+            do {
+                _ = try await APIClient.shared.checkHealth()
+                withAnimation { appState.showAmberBanner = false }
+                return
+            } catch {
+                if attempt == 3 { withAnimation { appState.showAmberBanner = true } }
+                else { try? await Task.sleep(for: .seconds(2)) }
+            }
         }
     }
 

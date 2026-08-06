@@ -262,7 +262,24 @@ struct PortfolioView: View {
             .padding(.vertical, 8)
             .background(Color(.systemGray6))
 
-            ForEach(vm.filteredHoldings) { holding in
+            if vm.filteredHoldings.isEmpty {
+              VStack(spacing: 16) {
+                  Image(systemName: "chart.pie")
+                      .font(.system(size: 48))
+                      .foregroundColor(Color(.systemGray4))
+                  Text("No investments yet")
+                      .font(.system(size: 17, weight: .semibold))
+                      .foregroundColor(.secondary)
+                  Text("Add your mutual funds, stocks, FDs, and gold to see your portfolio analysis here.")
+                      .font(.system(size: 14))
+                      .foregroundColor(.secondary)
+                      .multilineTextAlignment(.center)
+                      .padding(.horizontal, 24)
+              }
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 40)
+          }
+          ForEach(vm.filteredHoldings) { holding in
                 HStack {
                     HStack(spacing: 10) {
                         // Fund icon

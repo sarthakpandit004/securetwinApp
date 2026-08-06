@@ -100,9 +100,14 @@ final class UserDefaultsManager {
 
     // API base URL
   var apiBaseURL: String {
-    // Points to the NestJS backend with versioned API prefix
-    get { defaults.string(forKey: "api_base_url") ?? "http://localhost:8000/api/v1" }
-    set { defaults.set(newValue, forKey: "api_base_url") }
+    // Custom override takes priority (set by user or tests)
+    if let custom = defaults.string(forKey: "api_base_url") { return custom }
+    // Auto-detect: simulator uses localhost, physical iPhone uses Mac's WiFi IP
+    #if targetEnvironment(simulator)
+    return "http://localhost:8000/api/v1"
+    #else
+    return "http://192.168.1.39:8000/api/v1"   // Mac's WiFi IP — update if network changes
+    #endif
   }
 
   // UUID for newly registered users — used directly as API userId

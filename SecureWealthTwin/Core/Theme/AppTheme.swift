@@ -21,6 +21,12 @@ final class AppState: ObservableObject {
 
     var currentPersona: Persona { Personas.all[personaKey] ?? Personas.all["priya"]! }
 
+    func switchPersona(_ key: String) {
+        // Switching to a demo persona clears the registered UUID so we use legacy IDs
+        UserDefaultsManager.shared.registeredUserUUID = nil
+        personaKey = key
+    }
+
     /// Legacy integer userId for demo personas
     var currentLegacyUserId: Int {
         switch personaKey {

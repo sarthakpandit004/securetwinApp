@@ -17,12 +17,26 @@ struct GoalsView: View {
                     )
 
                     // Pillars grid
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
-                        ForEach(vm.pillars) { pillar in
-                            PillarCard(pillar: pillar)
+                    if vm.pillars.isEmpty {
+                        VStack(spacing: 16) {
+                            Image(systemName: "target")
+                                .font(.system(size: 52)).foregroundColor(Color(hex: "#14b8a6"))
+                            Text("Set Your First Goal")
+                                .font(.system(size: 20, weight: .bold))
+                            Text("Add goals like 'Buy a House', 'Emergency Fund', or 'Retirement' and track your progress with compound interest projections.")
+                                .font(.system(size: 14)).foregroundColor(.secondary)
+                                .multilineTextAlignment(.center).padding(.horizontal, 24)
                         }
+                        .frame(maxWidth: .infinity).padding(.vertical, 40)
+                        .padding(.horizontal, 16)
+                    } else {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
+                            ForEach(vm.pillars) { pillar in
+                                PillarCard(pillar: pillar)
+                            }
+                        }
+                        .padding(.horizontal, 16)
                     }
-                    .padding(.horizontal, 16)
 
                     // Capital Simulator
                     capitalSimulatorSection

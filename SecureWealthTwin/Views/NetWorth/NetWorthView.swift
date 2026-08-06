@@ -166,10 +166,22 @@ struct NetWorthView: View {
                 }
                 .padding(16)
                 Divider()
-                ForEach(vm.assets) { a in
-                    assetRow(label: a.label, sub: a.sub, val: a.val.inrFull, trend: a.trend, isNeg: false, isWarn: false)
-                    Divider().padding(.leading, 16)
-                }
+              if vm.assets.isEmpty {
+                  VStack(spacing: 10) {
+                      Image(systemName: "building.columns")
+                          .font(.system(size: 36)).foregroundColor(Color(.systemGray4))
+                      Text("No assets added yet")
+                          .font(.system(size: 15, weight: .semibold)).foregroundColor(.secondary)
+                      Text("Tap '+' below to add your bank accounts, investments, and property.")
+                          .font(.system(size: 13)).foregroundColor(.secondary)
+                          .multilineTextAlignment(.center).padding(.horizontal, 20)
+                  }
+                  .frame(maxWidth: .infinity).padding(.vertical, 28)
+              }
+              ForEach(vm.assets) { a in
+                  assetRow(label: a.label, sub: a.sub, val: a.val.inrFull, trend: a.trend, isNeg: false, isWarn: false)
+                  Divider().padding(.leading, 16)
+              }
 
                 // Linked accounts
                 linkedAccountsSection

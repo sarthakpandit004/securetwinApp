@@ -71,15 +71,19 @@ struct DashboardView: View {
     // MARK: - Pull-to-refresh header placeholder
     private var pullToRefreshHeader: some View { Color.clear.frame(height: 0) }
 
-    // MARK: - Disclaimer
+    // MARK: - Disclaimer (subtle, non-intrusive)
     private var disclaimerBar: some View {
-        Text(appState.disclaimerText)
-            .font(.system(size: 11, weight: .medium))
-            .foregroundColor(.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
-            .padding(.horizontal, 8)
+        HStack(spacing: 6) {
+            Image(systemName: "info.circle")
+                .font(.system(size: 10))
+                .foregroundColor(Color(.systemGray3))
+            Text(appState.disclaimerText)
+                .font(.system(size: 10))
+                .foregroundColor(Color(.systemGray3))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 12)
     }
 
     // MARK: - Emergency Heir Banner
@@ -394,14 +398,14 @@ struct DashboardView: View {
         return NavigationStack {
             Form {
                 Section(t(lang, "switch_profile")) {
-                    ForEach([("arjun","Arjun Mehta","Aggressive · ₹87L"),
-                             ("priya","Priya Sharma","Balanced · ₹9.8L"),
-                             ("ramesh","Ramesh Kumar","Conservative · ₹45.2L")],
-                            id: \.0) { key, name, sub in
-                        Button {
-                            appState.personaKey = key
-                            showSettings = false
-                        } label: {
+                ForEach([("arjun","Arjun Mehta","Aggressive · ₹87L"),
+                         ("priya","Priya Sharma","Balanced · ₹9.8L"),
+                         ("ramesh","Ramesh Kumar","Conservative · ₹45.2L")],
+                        id: \.0) { key, name, sub in
+                    Button {
+                        appState.switchPersona(key)   // clears UUID, uses demo data
+                        showSettings = false
+                    } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(name).font(.system(size: 14, weight: .semibold))
